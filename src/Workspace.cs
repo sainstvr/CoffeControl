@@ -12,10 +12,10 @@ using Microsoft.Win32;
 namespace CoffeeControl {
 partial class Dashboard {
     static DataGrid Table(){
-        var table=new DataGrid{Height=485,AutoGenerateColumns=false,IsReadOnly=true,CanUserAddRows=false,CanUserResizeRows=false,HeadersVisibility=DataGridHeadersVisibility.Column,GridLinesVisibility=DataGridGridLinesVisibility.None,RowHeight=39,ColumnHeaderHeight=41,FontSize=15,Background=ColorOf(White),BorderThickness=new Thickness(0),AlternatingRowBackground=ColorOf("#F3F4EF"),Foreground=ColorOf(Ink)};
+        var table=new DataGrid{Height=485,AutoGenerateColumns=false,IsReadOnly=true,CanUserAddRows=false,CanUserResizeRows=false,HeadersVisibility=DataGridHeadersVisibility.Column,GridLinesVisibility=DataGridGridLinesVisibility.None,RowHeight=39,ColumnHeaderHeight=41,FontSize=15,Background=ColorOf(White),BorderThickness=new Thickness(0),RowBackground=ColorOf(White),AlternatingRowBackground=ColorOf("#F7E9D7"),Foreground=ColorOf(Ink)};
         var header=new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
-        header.Setters.Add(new Setter(Control.BackgroundProperty,ColorOf("#E5EBE4")));
-        header.Setters.Add(new Setter(Control.ForegroundProperty,ColorOf("#294337")));
+        header.Setters.Add(new Setter(Control.BackgroundProperty,ColorOf("#EBCDAA")));
+        header.Setters.Add(new Setter(Control.ForegroundProperty,ColorOf("#432416")));
         header.Setters.Add(new Setter(Control.FontWeightProperty,FontWeights.SemiBold));
         header.Setters.Add(new Setter(Control.PaddingProperty,new Thickness(9,0,0,0)));
         table.ColumnHeaderStyle=header;
@@ -48,7 +48,7 @@ partial class Dashboard {
     }
     void Receipts(){
         var table=Table();Columns(table,"№ чека|Id","Дата|Time|dd.MM HH:mm","Позиция|Item","Кол-во|Qty","Оплата|Payment","Скидка|Discount","Итого, ₽|Total|N2");
-        var input=new TextBox{Width=330,Padding=new Thickness(9),Text=search,FontSize=15};
+        var input=new TextBox{Foreground=ColorOf(Ink),Background=ColorOf("#FFFBF4"),BorderBrush=ColorOf("#AE8461"),Width=330,Padding=new Thickness(9),Text=search,FontSize=15};
         var count=Text("",15,Copper,true);
         Action refresh=()=>{
             var rows=Filtered().OrderByDescending(r=>r.Time).Select(r=>new {r.Id,r.Time,r.Item,r.Qty,r.Payment,Discount=r.Promo?"10 %":"—",r.Total}).ToList();
@@ -78,19 +78,19 @@ partial class Dashboard {
         var history=new ScrollViewer{Content=log,Height=335,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
         for(int i=0;i<messages.Count;i++){
             var message=messages[i];
-            var bubble=Box(Text(message.Substring(1),15,Ink),message[0]=='Q'?"#E3EFE7":Paper,15,12);
+            var bubble=Box(Text(message.Substring(1),15,Ink),message[0]=='Q'?"#F4C997":Paper,15,12);
             bubble.HorizontalAlignment=message[0]=='Q'?HorizontalAlignment.Right:HorizontalAlignment.Left;
             bubble.MaxWidth=820;log.Children.Add(bubble);log.Children.Add(Gap(0,10));
             if(showReply && i==messages.Count-1)Enter(bubble);
         }
         if(messages.Count==0)log.Children.Add(Box(Stack(Text("Что происходит в кофейне?",24,Ink,true),Gap(0,10),Text("Сравните продажи по дням, узнайте часы пик или найдите слабые позиции меню.",16,Sub)),Paper,28));
         history.Loaded+=(s,e)=>history.ScrollToEnd();
-        var entry=new TextBox{Text=draft,FontSize=16,Padding=new Thickness(12),MaxLength=1500,VerticalContentAlignment=VerticalAlignment.Center};
+        var entry=new TextBox{Foreground=ColorOf(Ink),Background=ColorOf("#FFFBF4"),BorderBrush=ColorOf("#AE8461"),Text=draft,FontSize=16,Padding=new Thickness(12),MaxLength=1500,VerticalContentAlignment=VerticalAlignment.Center};
         entry.TextChanged+=(s,e)=>draft=entry.Text;
         entry.KeyDown+=(s,e)=>{if(e.Key==Key.Enter){e.Handled=true;Submit(entry.Text);}};
         var examples=new WrapPanel();
         foreach(var example in new[]{"Почему в четверг ниже выручка?","Что убрать из меню?","Когда нужно больше сотрудников?","Помогают ли акции?"}){
-            string q=example;examples.Children.Add(ButtonFor(q,()=>Submit(q),"#E5ECE5",Ink));examples.Children.Add(Gap(8));
+            string q=example;examples.Children.Add(ButtonFor(q,()=>Submit(q),"#F3D9BB",Ink));examples.Children.Add(Gap(8));
         }
         var more=ButtonFor("Ещё 10 вопросов  ▾",()=>{},Paper,Ink);
         var list=new ContextMenu{FontSize=15};
@@ -118,8 +118,8 @@ partial class Dashboard {
         showReply=false;
     }
     void Settings(){
-        var field=new TextBox{Text=goal.ToString("0"),Width=200,FontSize=17,Padding=new Thickness(9)};
-        var note=Text("",14,Mint,true);
+        var field=new TextBox{Foreground=ColorOf(Ink),Background=ColorOf("#FFFBF4"),BorderBrush=ColorOf("#AE8461"),Text=goal.ToString("0"),Width=200,FontSize=17,Padding=new Thickness(9)};
+        var note=Text("",14,Mocha,true);
         var preview=Text("",26,Ink,true);
         Action updatePreview=()=>{
             int daily;
@@ -132,7 +132,7 @@ partial class Dashboard {
             int value;if(!int.TryParse(field.Text,out value) || value<1 || value>100000000){note.Text="Введите целое число от 1 до 100 000 000.";return;}
             try{Directory.CreateDirectory(Path.GetDirectoryName(goalPath));File.WriteAllText(goalPath,value.ToString());goal=value;note.Text="План сохранён.";
                 if(SystemParameters.ClientAreaAnimation && System.Windows.Input.InputManager.Current.MostRecentInputDevice is MouseDevice){
-                    var confirmation=new System.Windows.Media.Animation.DoubleAnimation(0.35,1,TimeSpan.FromMilliseconds(150)){
+                    var confirmation=new System.Windows.Media.Animation.DoubleAnimation(0.35,1,MotionTime(150)){
                         FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop};
                     note.BeginAnimation(OpacityProperty,confirmation);
                 }}catch(Exception ex){MessageBox.Show(ex.Message);}
@@ -141,7 +141,7 @@ partial class Dashboard {
             Text("Введите цель в рублях для всей кофейни.",15,Sub),Gap(0,18),Row(field,Gap(12),save),Gap(0,9),note);
         var summary=Stack(Text("Цель за выбранный период",15,Ink,true),Gap(0,14),preview,Gap(0,8),
             Text(current.Start.ToString("d MMM")+" — "+current.End.ToString("d MMM")+" · "+days+" дн.",14,Sub));
-        body.Children.Add(Row(Sized(Box(editor,White,24,10),644),Gap(16),Sized(Box(summary,"#F5E3C6",24,10),380)));
+        body.Children.Add(Row(Sized(Box(editor,White,24,10),644),Gap(16),Sized(Box(summary,"#F4D5AE",24,10),380)));
         body.Children.Add(Gap(0,18));
 
     }

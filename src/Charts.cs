@@ -8,9 +8,9 @@ using System.Windows.Shapes;
 
 namespace CoffeeControl {
 partial class Dashboard {
-    static readonly string[] palette={Copper,Mint,"#B2842A","#7D659A","#407787"};
+    static readonly string[] palette={Copper,Mocha,"#C48937","#B55D42","#805941"};
     static string Cash(decimal amount){return amount.ToString(amount%1==0?"N0":"N2")+" ₽";}
-    static FrameworkElement Bar(double fraction,double width,string color,string track="#E3DCCF"){
+    static FrameworkElement Bar(double fraction,double width,string color,string track="#E6D2BB"){
         var fill=Box(null,color,0,4);fill.HorizontalAlignment=HorizontalAlignment.Left;
         fill.Width=Math.Max(0,Math.Min(1,fraction))*width;
         if(MotionEnabled){
@@ -47,7 +47,7 @@ partial class Dashboard {
         var plan=Stack(Pair(Text("План кофейни",16,Ink,true),edit),Gap(0,6),
             Display(progress.ToString("P1"),34,Ink),Gap(0,6),Bar(progress,252,Copper),Gap(0,7),
             Text(Cash(goalSales)+" из "+Cash(goal*days),13,Ink));
-        body.Children.Add(Row(banner,Gap(14),Sized(Box(plan,"#F5E3C6",20,10),294)));
+        body.Children.Add(Row(banner,Gap(14),Sized(Box(plan,"#F4D5AE",20,10),294)));
         body.Children.Add(Gap(0,13));
         var bestDay=Stack(Row(Symbol("levels",Copper,23),Gap(8),Text("Лучший день",14,Sub,true)),
             Gap(0,5),Row(Text(Cash(best.Sum(r=>r.Total)),23,Ink,true),Gap(9),Text(best.Key.ToString("d MMM"),14,Sub)));
@@ -56,16 +56,16 @@ partial class Dashboard {
             Sized(Box(Kpi("Продано, шт.","beans",a.Rows.Sum(r=>r.Qty),b==null?0:b.Rows.Sum(r=>r.Qty),false),White,14),245),Gap(2),
             Sized(Box(bestDay,White,14),284));
         body.Children.Add(stats);body.Children.Add(Gap(0,15));
-        var top=Stack(Pair(Display("Лидеры продаж",22,White),ButtonFor("В меню  →",()=>Open(2),"#38544D",White,30)),Gap(0,14));
+        var top=Stack(Pair(Display("Лидеры продаж",22,White),ButtonFor("В меню  →",()=>Open(2),"#784932",White,30)),Gap(0,14));
         var leaders=a.Rows.GroupBy(r=>r.Item).OrderByDescending(g=>g.Sum(r=>r.Total)).Take(5).ToList();
         int i=0;
         foreach(var group in leaders){
             var total=group.Sum(r=>r.Total);
             top.Children.Add(Pair(Row(Text((i+1).ToString("00"),12,"#D6BE93",true),Gap(12),Text(group.Key,15,White,true)),Text(Cash(total),14,White,true)));
-            top.Children.Add(Gap(0,6));top.Children.Add(Bar((double)(total/leaders[0].Sum(r=>r.Total)),324,i++==0?"#F4BF78":"#A4BDAF","#496158"));
+            top.Children.Add(Gap(0,6));top.Children.Add(Bar((double)(total/leaders[0].Sum(r=>r.Total)),324,i++==0?"#F4BF78":"#E6B68B","#885D45"));
             top.Children.Add(Gap(0,13));
         }
-        body.Children.Add(Row(Sized(Box(Chart()),664),Gap(16),Sized(Box(top,"#223C36"),360)));
+        body.Children.Add(Row(Sized(Box(Chart()),664),Gap(16),Sized(Box(top,"#512F20"),360)));
         body.Children.Add(Gap(0,15));
         var insight=Row(Symbol("chat","#F6CB8A",30),Gap(14),Stack(Text("Помощник владельца",16,White,true),
             Text("Ответы по данным выбранного периода",13,"#DDD0C6")));
@@ -79,7 +79,7 @@ partial class Dashboard {
         var choices=Row();int index=0;
         foreach(var title in new[]{"Выручка","Чеки","Средний чек"}){
             int id=index++;
-            choices.Children.Add(ButtonFor(title,()=>{metric=id;Open(page);},metric==id?"#DEECE2":White,metric==id?Copper:Sub,32));
+            choices.Children.Add(ButtonFor(title,()=>{metric=id;Open(page);},metric==id?"#F5DABA":White,metric==id?Copper:Sub,32));
         }
         var chart=Stack(Pair(Display("Динамика по дням",22,Ink),choices),Gap(0,12));
         var canvas=new Canvas{Width=628,Height=188};
@@ -87,7 +87,7 @@ partial class Dashboard {
         double maximum=Math.Max(1,(double)values.Concat(old).Max()*1.08);
         for(int i=0;i<5;i++){
             int y=8+38*i;
-            canvas.Children.Add(new Line{X1=65,X2=614,Y1=y,Y2=y,Stroke=ColorOf("#EDE7E1")});
+            canvas.Children.Add(new Line{X1=65,X2=614,Y1=y,Y2=y,Stroke=ColorOf("#EBDBCA")});
             var label=Text((maximum*(4-i)/4).ToString("N0"),12,Sub);Canvas.SetTop(label,y-8);canvas.Children.Add(label);
             int k=(int)Math.Round((days-1)*i/4.0);
             var date=Text(current.Start.AddDays(k).ToString("dd.MM"),12,Sub);Canvas.SetTop(date,168);Canvas.SetLeft(date,46+549.0*k/(days-1));canvas.Children.Add(date);
@@ -97,11 +97,11 @@ partial class Dashboard {
         for(int pass=0;pass<2;pass++){
             var series=pass==0?old:values;
             if(series.Length==0)continue;
-            var line=new Polyline{Stroke=ColorOf(pass==0?"#9BADA6":Copper),StrokeThickness=pass==0?1.8:2.8,StrokeLineJoin=PenLineJoin.Round};
+            var line=new Polyline{Stroke=ColorOf(pass==0?"#B99779":Copper),StrokeThickness=pass==0?1.8:2.8,StrokeLineJoin=PenLineJoin.Round};
             if(pass==0)line.StrokeDashArray=new DoubleCollection{4,3};
             for(int j=0;j<days;j++)line.Points.Add(new Point(65+549.0*j/(days-1),160-152*(double)series[j]/maximum));
             if(pass==1){
-                var area=new Polygon{Points=line.Points.Clone(),Fill=new LinearGradientBrush(Color.FromArgb(66,45,103,84),Color.FromArgb(0,45,103,84),90)};
+                var area=new Polygon{Points=line.Points.Clone(),Fill=new LinearGradientBrush(Color.FromArgb(66,166,77,29),Color.FromArgb(0,166,77,29),90)};
                 area.Points.Add(new Point(614,160));area.Points.Add(new Point(65,160));seriesLayer.Children.Add(area);
             }
             seriesLayer.Children.Add(line);
@@ -137,8 +137,8 @@ partial class Dashboard {
             for(int hour=8;hour<20;hour++){
                 var group=counts[new {DayOfWeek=(DayOfWeek)((day+1)%7),Hour=hour}];
                 double t=(double)group.Count()/peak;
-                var text=Text(day<0?hour+":00":group.Count().ToString(),14,day<0?Sub:t>.56?White:Ink,true);text.TextAlignment=TextAlignment.Center;
-                var tile=Sized(Box(text,day<0?White:new[]{"#F6F1EB","#F5E1C9","#EEC396","#DB925B","#B76034","#853D25","#602C20"}[(int)(t*6)],9,7),75);
+                var text=Text(day<0?hour+":00":group.Count().ToString(),14,day<0?Sub:(int)(t*6)>=4?White:Ink,true);text.TextAlignment=TextAlignment.Center;
+                var tile=Sized(Box(text,day<0?White:new[]{"#F6F1EB","#F5E1C9","#EEC396","#DB925B","#A65127","#853D25","#602C20"}[(int)(t*6)],9,7),75);
                 if(day>=0)tile.ToolTip=Cash(group.Sum(r=>r.Total));
                 row.Children.Add(tile);row.Children.Add(Gap(5));
             }
@@ -157,7 +157,7 @@ partial class Dashboard {
         }
         comparison.Children.Add(Gap(0,17));comparison.Children.Add(Text("Способы оплаты",18,Ink,true));
         foreach(var g in current.Rows.GroupBy(r=>r.Payment)){
-            comparison.Children.Add(Gap(0,10));comparison.Children.Add(Pair(Text(g.Key),Text(Cash(g.Sum(r=>r.Total)),15,Mint,true)));
+            comparison.Children.Add(Gap(0,10));comparison.Children.Add(Pair(Text(g.Key),Text(Cash(g.Sum(r=>r.Total)),15,Mocha,true)));
         }
         body.Children.Add(Row(Sized(Box(cats),512),Gap(16),Sized(Box(comparison),512)));
     }

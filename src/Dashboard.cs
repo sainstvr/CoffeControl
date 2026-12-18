@@ -16,7 +16,7 @@ using FilePath=System.IO.Path;
 
 namespace CoffeeControl {
 partial class Dashboard : Window {
-    const string Ink="#20342F", Sub="#51605A", Copper="#326854", Paper="#F5F2EA", White="#FFFFFF", Mint="#20785E";
+    const string Ink="#342017", Sub="#705340", Copper="#91451F", Paper="#F2E1CE", White="#FFF6E8", Mocha="#623823", Espresso="#100C0A";
     readonly string[] pages={"Обзор","Аналитика","Меню","Помощник","Настройки","Чеки"};
     readonly string[] symbolNames={"machine","levels","menu","chat","controls","receipt"};
     readonly List<Sale> data;
@@ -89,9 +89,9 @@ partial class Dashboard : Window {
             photo.BeginInit();photo.CacheOption=BitmapCacheOption.OnLoad;photo.StreamSource=stream;photo.EndInit();photo.Freeze();
         }
         Title="Coffee Control Studio";Width=Math.Min(1340,SystemParameters.WorkArea.Width);Height=Math.Min(920,SystemParameters.WorkArea.Height);MinWidth=860;MinHeight=590;
-        WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=ColorOf(Paper);
+        WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=ColorOf(Espresso);
         FontFamily=new FontFamily("Segoe UI");UseLayoutRounding=true;
-        var layout=new DockPanel{Background=ColorOf(Paper)};Content=layout;
+        var layout=new DockPanel{Background=ColorOf(Espresso)};Content=layout;
         var masthead=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Center,Child=nav};
         var mast=Box(masthead,Ink,10,0);DockPanel.SetDock(mast,Dock.Top);layout.Children.Add(mast);
         scroll.VerticalScrollBarVisibility=ScrollBarVisibility.Auto;scroll.HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled;
@@ -118,10 +118,10 @@ partial class Dashboard : Window {
         if(changingPage)Enter(body);
         current=new Slice(data,days,category,promo,end);
         previous=current.Start.AddDays(-days)>=first?new Slice(data,days,category,promo,current.Start.AddDays(-1)):null;
-        var header=Row(Display(page==0?"Журнал продаж":pages[page],39,Ink),Gap(20),Text(current.Start.ToString("d MMMM")+"  —  "+end.ToString("d MMMM yyyy"),15,Sub));
-        body.Children.Add(Pair(header,ButtonFor(Row(Glyph("\uE896",White,15),Gap(9),Text("Экспорт CSV",14,White,true)),Export,Ink)));
+        var header=Row(Display(page==0?"Журнал продаж":pages[page],39,White),Gap(20),Text(current.Start.ToString("d MMMM")+"  —  "+end.ToString("d MMMM yyyy"),15,"#E1C5AA"));
+        body.Children.Add(Pair(header,ButtonFor(Row(Glyph("\uE896",White,15),Gap(9),Text("Экспорт CSV",14,White,true)),Export,Mocha)));
         body.Children.Add(Gap(0,8));
-        body.Children.Add(new Border{Height=1,Background=ColorOf("#CECFC4")});body.Children.Add(Gap(0,10));
+        body.Children.Add(new Border{Height=1,Background=ColorOf("#563C2D")});body.Children.Add(Gap(0,10));
         if(page!=4){
             var filters=new StackPanel{Orientation=Orientation.Horizontal};
             foreach(int n in new[]{7,30,90,180}){
@@ -137,7 +137,7 @@ partial class Dashboard : Window {
             prev.IsEnabled=previous!=null;next.IsEnabled=end<last;
             prev.Opacity=prev.IsEnabled?1:.35;next.Opacity=next.IsEnabled?1:.35;
             prev.ToolTip="Предыдущий период";next.ToolTip="Следующий период";
-            body.Children.Add(Pair(filters,Row(prev,Gap(5),next,Gap(10),ButtonFor("Сбросить",()=>{days=30;end=last;category="Все категории";promo="Все продажи";RefreshFilters();},"#EAE3DB"))));
+            body.Children.Add(Pair(filters,Row(prev,Gap(5),next,Gap(10),ButtonFor("Сбросить",()=>{days=30;end=last;category="Все категории";promo="Все продажи";RefreshFilters();},"#EAC5A2"))));
             body.Children.Add(Gap(0,17));
         }
         if(current.Rows.Count==0 && page!=4 && page!=3){body.Children.Add(Box(Text("В этой выборке нет продаж. Измените период или фильтры.",17)));return;}

@@ -9,12 +9,16 @@ using System.Windows.Shapes;
 
 namespace CoffeeControl {
 partial class Dashboard {
+    static TimeSpan MotionTime(int milliseconds){
+        return TimeSpan.FromMilliseconds(milliseconds * 1.4);
+    }
+
     static bool MotionEnabled {
         get { return SystemParameters.ClientAreaAnimation && !(InputManager.Current.MostRecentInputDevice is KeyboardDevice); }
     }
 
     static DoubleAnimation Ease(double from, double to, int milliseconds){
-        return new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(milliseconds)){
+        return new DoubleAnimation(from, to, MotionTime(milliseconds)){
             EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},
             FillBehavior=FillBehavior.Stop
         };
@@ -45,7 +49,7 @@ partial class Dashboard {
         if(!MotionEnabled)return;
         var clip=new RectangleGeometry(new Rect(0,0,628,166));
         layer.Clip=clip;
-        var reveal=new RectAnimation(new Rect(0,0,64,166),clip.Rect,TimeSpan.FromMilliseconds(280)){
+        var reveal=new RectAnimation(new Rect(0,0,64,166),clip.Rect,MotionTime(280)){
             EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut},
             FillBehavior=FillBehavior.Stop
         };
@@ -74,9 +78,9 @@ partial class Dashboard {
             if(!MotionEnabled)return;
             int index=0;
             foreach(Path wisp in steam.Children){
-                var delay=TimeSpan.FromMilliseconds(220*index++);
-                var rise=new DoubleAnimation(32,-62,TimeSpan.FromMilliseconds(2100)){BeginTime=delay,FillBehavior=FillBehavior.Stop};
-                var fade=new DoubleAnimation(0,.42,TimeSpan.FromMilliseconds(1050)){AutoReverse=true,BeginTime=delay,FillBehavior=FillBehavior.Stop};
+                var delay=MotionTime(220*index++);
+                var rise=new DoubleAnimation(32,-62,MotionTime(2100)){BeginTime=delay,FillBehavior=FillBehavior.Stop};
+                var fade=new DoubleAnimation(0,.42,MotionTime(1050)){AutoReverse=true,BeginTime=delay,FillBehavior=FillBehavior.Stop};
                 wisp.RenderTransform.BeginAnimation(TranslateTransform.YProperty,rise);
                 wisp.BeginAnimation(OpacityProperty,fade);
             }

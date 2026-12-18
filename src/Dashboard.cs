@@ -16,7 +16,7 @@ using FilePath=System.IO.Path;
 
 namespace CoffeeControl {
 partial class Dashboard : Window {
-    const string Ink="#192839", Sub="#525E68", Copper="#244CC7", Paper="#F4F1E5", White="#FFFFFF", Mint="#20785E";
+    const string Ink="#20342F", Sub="#51605A", Copper="#326854", Paper="#F5F2EA", White="#FFFFFF", Mint="#20785E";
     readonly string[] pages={"Обзор","Аналитика","Меню","Помощник","Настройки","Чеки"};
     readonly string[] symbolNames={"machine","levels","menu","chat","controls","receipt"};
     readonly List<Sale> data;
@@ -28,7 +28,7 @@ partial class Dashboard : Window {
     readonly string goalPath=FilePath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"CoffeeControl","goal.txt");
     readonly ControlTemplate buttonTemplate=(ControlTemplate)XamlReader.Parse(
         @"<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'>
-        <Border Background='{TemplateBinding Background}' CornerRadius='3' Padding='{TemplateBinding Padding}' Name='bg'>
+        <Border Background='{TemplateBinding Background}' CornerRadius='6' Padding='{TemplateBinding Padding}' Name='bg'>
         <ContentPresenter VerticalAlignment='Center' HorizontalAlignment='{TemplateBinding HorizontalContentAlignment}'/>
         </Border><ControlTemplate.Triggers>
         <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='bg' Property='Opacity' Value='0.76'/></Trigger>
@@ -38,7 +38,6 @@ partial class Dashboard : Window {
     string category="Все категории",promo="Все продажи",draft="",search="";
     DateTime end,first,last;
     decimal goal=25000;
-    bool busy;
     Slice current,previous;
     static Brush ColorOf(string hex){return (Brush)new BrushConverter().ConvertFromString(hex);}
     static TextBlock Text(string value,double size=14,string color=Ink,bool bold=false){
@@ -61,13 +60,14 @@ partial class Dashboard : Window {
         grid.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
         Grid.SetColumn(right,1);grid.Children.Add(left);grid.Children.Add(right);return grid;
     }
-    static Border Box(UIElement child,string color=White,double pad=18,double radius=3){
+    static Border Box(UIElement child,string color=White,double pad=18,double radius=8){
         return new Border{Child=child,Background=ColorOf(color),Padding=new Thickness(pad),CornerRadius=new CornerRadius(radius)};
     }
     static Border Gap(double width=0,double height=0){return new Border{Width=width,Height=height};}
     static T Sized<T>(T element,double width) where T:FrameworkElement {element.Width=width;return element;}
     Button ButtonFor(object label,Action action,string bg=White,string fg=Ink,double height=36){
         var button=new Button{Template=buttonTemplate,Content=label,Height=height,Foreground=ColorOf(fg),Background=ColorOf(bg),Padding=new Thickness(13,0,13,0),FontSize=14,FontWeight=FontWeights.SemiBold,Cursor=Cursors.Hand};
+        PressFeedback(button);
         button.Click+=(s,e)=>action();return button;
     }
     Button FilterMenu(string name,IEnumerable<string> options,Action<string> select){
@@ -104,22 +104,24 @@ partial class Dashboard : Window {
         nav.Children.Clear();
         nav.Orientation=Orientation.Horizontal;
         var wordmark=Display("Coffee Control",25,White);
-        nav.Children.Add(Row(Symbol("machine","#E8FF78",38),Gap(10),wordmark,Gap(42)));
+        nav.Children.Add(Row(Symbol("machine","#F6CB8A",38),Gap(10),wordmark,Gap(42)));
         foreach(int i in new[]{0,1,2,5,3,4}){
             int target=i;
             string fg=i==page?Ink:White;
-            var tab=ButtonFor(Row(Symbol(symbolNames[i],fg,21),Gap(8),Text(pages[i],14,fg,true)),()=>Open(target),i==page?"#E8FF78":Ink,fg,42);
+            var tab=ButtonFor(Row(Symbol(symbolNames[i],fg,21),Gap(8),Text(pages[i],14,fg,true)),()=>Open(target),i==page?"#F6CB8A":Ink,fg,42);
             nav.Children.Add(tab);nav.Children.Add(Gap(4));
         }
     }
     public void Open(int which){
+        bool changingPage=which!=page;
         page=which;Sidebar();body.Children.Clear();scroll.ScrollToTop();
+        if(changingPage)Enter(body);
         current=new Slice(data,days,category,promo,end);
         previous=current.Start.AddDays(-days)>=first?new Slice(data,days,category,promo,current.Start.AddDays(-1)):null;
         var header=Row(Display(page==0?"Журнал продаж":pages[page],39,Ink),Gap(20),Text(current.Start.ToString("d MMMM")+"  —  "+end.ToString("d MMMM yyyy"),15,Sub));
         body.Children.Add(Pair(header,ButtonFor(Row(Glyph("\uE896",White,15),Gap(9),Text("Экспорт CSV",14,White,true)),Export,Ink)));
         body.Children.Add(Gap(0,8));
-        body.Children.Add(new Border{Height=2,Background=ColorOf(Ink)});body.Children.Add(Gap(0,10));
+        body.Children.Add(new Border{Height=1,Background=ColorOf("#CECFC4")});body.Children.Add(Gap(0,10));
         if(page!=4){
             var filters=new StackPanel{Orientation=Orientation.Horizontal};
             foreach(int n in new[]{7,30,90,180}){

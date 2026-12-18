@@ -14,8 +14,8 @@ partial class Dashboard {
     static DataGrid Table(){
         var table=new DataGrid{Height=485,AutoGenerateColumns=false,IsReadOnly=true,CanUserAddRows=false,CanUserResizeRows=false,HeadersVisibility=DataGridHeadersVisibility.Column,GridLinesVisibility=DataGridGridLinesVisibility.None,RowHeight=39,ColumnHeaderHeight=41,FontSize=15,Background=ColorOf(White),BorderThickness=new Thickness(0),AlternatingRowBackground=ColorOf("#F3F4EF"),Foreground=ColorOf(Ink)};
         var header=new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader));
-        header.Setters.Add(new Setter(Control.BackgroundProperty,ColorOf("#E0E6F3")));
-        header.Setters.Add(new Setter(Control.ForegroundProperty,ColorOf("#233650")));
+        header.Setters.Add(new Setter(Control.BackgroundProperty,ColorOf("#E5EBE4")));
+        header.Setters.Add(new Setter(Control.ForegroundProperty,ColorOf("#294337")));
         header.Setters.Add(new Setter(Control.FontWeightProperty,FontWeights.SemiBold));
         header.Setters.Add(new Setter(Control.PaddingProperty,new Thickness(9,0,0,0)));
         table.ColumnHeaderStyle=header;
@@ -76,10 +76,12 @@ partial class Dashboard {
     void Chat(){
         var log=Stack();
         var history=new ScrollViewer{Content=log,Height=335,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
-        foreach(var message in messages){
-            var bubble=Box(Text(message.Substring(1),15,Ink),message[0]=='Q'?"#DDE5FF":Paper,15,12);
+        for(int i=0;i<messages.Count;i++){
+            var message=messages[i];
+            var bubble=Box(Text(message.Substring(1),15,Ink),message[0]=='Q'?"#E3EFE7":Paper,15,12);
             bubble.HorizontalAlignment=message[0]=='Q'?HorizontalAlignment.Right:HorizontalAlignment.Left;
             bubble.MaxWidth=820;log.Children.Add(bubble);log.Children.Add(Gap(0,10));
+            if(showReply && i==messages.Count-1)Enter(bubble);
         }
         if(messages.Count==0)log.Children.Add(Box(Stack(Text("Что происходит в кофейне?",24,Ink,true),Gap(0,10),Text("Сравните продажи по дням, узнайте часы пик или найдите слабые позиции меню.",16,Sub)),Paper,28));
         history.Loaded+=(s,e)=>history.ScrollToEnd();
@@ -88,7 +90,7 @@ partial class Dashboard {
         entry.KeyDown+=(s,e)=>{if(e.Key==Key.Enter){e.Handled=true;Submit(entry.Text);}};
         var examples=new WrapPanel();
         foreach(var example in new[]{"Почему в четверг ниже выручка?","Что убрать из меню?","Когда нужно больше сотрудников?","Помогают ли акции?"}){
-            string q=example;examples.Children.Add(ButtonFor(q,()=>Submit(q),"#E0E7FB",Ink));examples.Children.Add(Gap(8));
+            string q=example;examples.Children.Add(ButtonFor(q,()=>Submit(q),"#E5ECE5",Ink));examples.Children.Add(Gap(8));
         }
         var more=ButtonFor("Ещё 10 вопросов  ▾",()=>{},Paper,Ink);
         var list=new ContextMenu{FontSize=15};
@@ -100,26 +102,46 @@ partial class Dashboard {
         }
         more.Click+=(s,e)=>{list.PlacementTarget=more;list.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;list.IsOpen=true;};
         examples.Children.Add(more);
-        var send=ButtonFor(busy?"Ожидание…":"Отправить  →",()=>Submit(entry.Text),Copper,White,48);
-        send.IsEnabled=!busy;
+        var send=ButtonFor("Отправить  →",()=>Submit(entry.Text),Copper,White,48);
         body.Children.Add(Box(Stack(Pair(Text("Локальный помощник",18,Ink,true),ButtonFor("Очистить диалог",()=>{messages.Clear();Open(3);},Paper)),Gap(0,14),history,Gap(0,12),examples,Gap(0,16),Pair(entry,Row(Gap(12),send)))));
     }
+    bool showReply;
     public void Submit(string value){
-        string q=value.Trim();if(busy || q.Length==0)return;
-        var snapshot=current;busy=true;draft="";messages.Add("Q"+q);Open(3);
-        string response=snapshot.Answer(q);
-        busy=false;
-        if(current.Start==snapshot.Start && current.End==snapshot.End && category==snapshot.Category && promo==snapshot.Promotion && messages.Count>0)messages.Add("A"+response);
-        if(page==3)Open(3);
+        string q=value.Trim();
+        if(q.Length==0)return;
+        string response=current.Answer(q);
+        draft="";
+        messages.Add("Q"+q);
+        messages.Add("A"+response);
+        showReply=true;
+        Open(3);
+        showReply=false;
     }
     void Settings(){
         var field=new TextBox{Text=goal.ToString("0"),Width=200,FontSize=17,Padding=new Thickness(9)};
         var note=Text("",14,Mint,true);
+        var preview=Text("",26,Ink,true);
+        Action updatePreview=()=>{
+            int daily;
+            bool valid=int.TryParse(field.Text,out daily) && daily>=1 && daily<=100000000;
+            preview.Text=valid?Cash((decimal)daily*days):"—";
+            note.Text="";
+        };
+        field.TextChanged+=(sender,args)=>updatePreview();updatePreview();
         var save=ButtonFor("Сохранить план",()=>{
             int value;if(!int.TryParse(field.Text,out value) || value<1 || value>100000000){note.Text="Введите целое число от 1 до 100 000 000.";return;}
-            try{Directory.CreateDirectory(Path.GetDirectoryName(goalPath));File.WriteAllText(goalPath,value.ToString());goal=value;note.Text="План сохранён.";}catch(Exception ex){MessageBox.Show(ex.Message);}
+            try{Directory.CreateDirectory(Path.GetDirectoryName(goalPath));File.WriteAllText(goalPath,value.ToString());goal=value;note.Text="План сохранён.";
+                if(SystemParameters.ClientAreaAnimation && System.Windows.Input.InputManager.Current.MostRecentInputDevice is MouseDevice){
+                    var confirmation=new System.Windows.Media.Animation.DoubleAnimation(0.35,1,TimeSpan.FromMilliseconds(150)){
+                        FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop};
+                    note.BeginAnimation(OpacityProperty,confirmation);
+                }}catch(Exception ex){MessageBox.Show(ex.Message);}
         },Copper,White,43);
-        body.Children.Add(Box(Stack(Text("План выручки на день, ₽",21,Ink,true),Gap(0,7),Text("Цель за период равна дневному плану, умноженному на число дней. Учитываются продажи всей кофейни.",15,Sub),Gap(0,20),Row(field,Gap(12),save,Gap(16),note)),White,24));
+        var editor=Stack(Text("Дневной план выручки",23,Ink,true),Gap(0,8),
+            Text("Введите цель в рублях для всей кофейни.",15,Sub),Gap(0,18),Row(field,Gap(12),save),Gap(0,9),note);
+        var summary=Stack(Text("Цель за выбранный период",15,Ink,true),Gap(0,14),preview,Gap(0,8),
+            Text(current.Start.ToString("d MMM")+" — "+current.End.ToString("d MMM")+" · "+days+" дн.",14,Sub));
+        body.Children.Add(Row(Sized(Box(editor,White,24,10),644),Gap(16),Sized(Box(summary,"#F5E3C6",24,10),380)));
         body.Children.Add(Gap(0,18));
 
     }
